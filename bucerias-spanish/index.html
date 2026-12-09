@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bucerías Spanish</title>
+<meta name="claude:search" content="A travel Spanish trainer for restaurants, taxis, buses and shops on Mexico's Pacific coast. You take a short placement check, get a day-by-day plan of short units, then practise phrases by saying them aloud and grading your recall, with spaced reviews and a searchable phrasebook. Styled like Mexican lotería cards under a rosa mexicano header with papel picado. Similar to Pimsleur or Babbel style phrase drills.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friendly, quick trip tool you use at the table
+   IDEA lotería cards: each unit is a numbered, framed card with a picture and a name
+   PICTURE the live drill card, drawn large in a lotería frame; the plan is a spread of cards by day
+   COLOUR white ground, rosa mexicano #e4007c header field, Pacific blue #0b4f8a support, marigold #ffb000 accent
+   TYPE Alfa Slab One (lotería-style slab lettering) + Work Sans
+   LAYOUT pink band with nav on top; one view below: check, plan grid by day, drill card centred, phrasebook list; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11151d);--ink:light-dark(#1d1420,#f5eef3);--soft:light-dark(#5d5160,#b9adb6);--line:light-dark(#eadfe5,#2b3240);--panel:light-dark(#fbf6f8,#181d27);--pink:light-dark(#e4007c,#c2006a);--pinkT:light-dark(#c4006b,#ff6fb5);--sea:light-dark(#0b4f8a,#7cb6ea);--seaBg:light-dark(#0b4f8a,#1f5f99);--sun:#ffb000;--ok:light-dark(#127a45,#4fd08a);--bad:light-dark(#c62828,#ff7b7b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);text-wrap:balance}
+h3{font-size:19px}
+p{margin:.4em 0}
+a{color:var(--sea)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.top{background:var(--pink);color:#fff}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-block:14px}
+.brand{font-family:"Alfa Slab One",Georgia,serif;font-size:24px;line-height:1.1}
+.brand small{display:block;font:500 14px/1.3 "Work Sans",sans-serif;opacity:.92}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+nav a:hover{background:rgba(255,255,255,.16)}
+nav a[aria-current=page]{background:#fff;color:#b5005f}
+.due{background:var(--sun);color:#1d1420;border-radius:999px;font-size:13px;padding:0 7px;font-weight:700}
+.picado{display:block;width:100%;height:30px;background:var(--bg)}
+main{padding-block:20px 56px}
+.view{display:none}.view.on{display:block}
+.btn{border:0;border-radius:12px;min-height:46px;padding:10px 18px;font-weight:600;background:var(--seaBg);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.pk{background:var(--pink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+/* lotería frame */
+.lot{background:var(--bg);border:3px solid var(--ink);border-radius:14px;padding:8px;box-shadow:6px 6px 0 var(--pink)}
+.lot-in{border:1.5px solid var(--ink);border-radius:8px;padding:clamp(16px,3vw,28px)}
+.lot-no{font-family:"Alfa Slab One",serif;font-size:15px;color:var(--pinkT)}
+/* assessment */
+.qa{max-width:640px;margin:8px auto 0}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 18px}
+.meter i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 16px;min-height:52px;font-size:17px}
+.opt:hover{border-color:var(--sea)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.play{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--sun);color:#1d1420;font-weight:700;min-height:48px;padding:8px 20px}
+.play svg{width:20px;height:20px}
+.fb{min-height:28px;margin-top:12px;font-weight:600}
+/* plan */
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px;align-items:end;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.stat{border-top:3px solid var(--ink);padding-top:6px}
+.stat b{display:block;font-family:"Alfa Slab One",serif;font-weight:400;font-size:28px;line-height:1.1;white-space:nowrap}
+.stat span{font-size:14px;color:var(--soft)}
+.chip{display:inline-block;background:var(--sun);color:#1d1420;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px}
+.days{display:grid;gap:22px;grid-template-columns:repeat(var(--d,3),minmax(0,1fr))}
+.day h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.day h3 span{font:500 14px "Work Sans",sans-serif;color:var(--soft)}
+.cards{display:grid;gap:16px}
+.card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;border:3px solid var(--ink);border-radius:12px;padding:6px;background:var(--bg)}
+.card.next{box-shadow:5px 5px 0 var(--sun)}
+.pic{border:1.5px solid var(--ink);border-radius:7px;aspect-ratio:1;display:grid;place-items:center;position:relative}
+.pic svg{width:78%;height:78%}
+.pic .n{position:absolute;top:3px;left:6px;font-family:"Alfa Slab One",serif;font-size:13px;color:#1d1420}
+.cbody{padding:4px 6px 4px 0;display:flex;flex-direction:column;gap:6px}
+.cbody h4{font-family:"Alfa Slab One",serif;font-weight:400;font-size:18px;margin:0;line-height:1.1}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok)}
+.cact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cact .btn{min-height:40px;padding:6px 14px;font-size:15px}
+.mis{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--soft);cursor:pointer}
+.mis input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--pink);flex:none}
+.tag{font-size:13px;font-weight:700;color:var(--pinkT)}
+.why{margin-top:48px;border-top:3px solid var(--ink);padding-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 40px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:700}
+tr.us td{background:color-mix(in srgb,var(--sun) 16%,var(--bg))}
+/* drill */
+.drill{max-width:600px;margin:0 auto}
+.dtop{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;color:var(--soft)}
+.face{min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}
+.mode{font-weight:700;font-size:14px;color:var(--pinkT)}
+.prompt{font-size:clamp(26px,5vw,36px);font-weight:700;line-height:1.15;text-wrap:balance}
+.es{font-family:"Alfa Slab One",serif;font-size:clamp(28px,5.4vw,40px);line-height:1.1;color:var(--sea);text-wrap:balance}
+.pron{font-size:17px;color:var(--soft);letter-spacing:.01em}
+.note{font-size:15px;background:var(--panel);border-left:4px solid var(--sun);text-align:left;padding:8px 12px;border-radius:0 8px 8px 0}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.grade button{border:0;border-radius:12px;min-height:56px;font-weight:700;color:#fff;font-size:16px;line-height:1.15}
+.grade small{display:block;font-weight:500;font-size:13px;opacity:.95}
+.g0{background:#c62828}.g1{background:#b86e00}.g2{background:#127a45}
+.ctrl{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+/* phrasebook */
+.search{width:100%;max-width:520px;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.grp{margin-top:26px}
+.grp h3{border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:4px}
+.ph{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ph b{color:var(--sea);font-size:17px}
+.ph .muted{font-size:14px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--sun);color:#1d1420;display:grid;place-items:center}
+.ib svg{width:18px;height:18px}
+.show{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:44px;padding:6px 12px;font-weight:600}
+.hear{font-size:12px;font-weight:700;color:var(--pinkT);margin-left:6px}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:16px}
+.ov.on{display:flex}
+.ov .es{font-size:clamp(36px,9vw,72px)}
+.empty{padding:30px 0;color:var(--soft)}
+@media(max-width:860px){.days{grid-template-columns:minmax(0,1fr)}.head,.why{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand{font-size:21px}nav a{padding:8px 11px}.card{grid-template-columns:76px minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-weight:700;font-size:12px;color:var(--soft)}.grade button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes flip{from{transform:rotateY(70deg);opacity:.3}to{transform:none;opacity:1}}
+.flip{animation:flip .28s ease-out}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <div class="brand">Bucerías Spanish<small>Restaurants and getting around, in a few days</small></div>
+    <nav aria-label="Sections">
+      <a href="#check" data-v="check">Check</a>
+      <a href="#plan" data-v="plan">Plan</a>
+      <a href="#practice" data-v="practice">Practice <span class="due" id="dueN" hidden></span></a>
+      <a href="#phrases" data-v="phrases">Phrasebook</a>
+    </nav>
+  </div>
+</header>
+<svg class="picado" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 30" id="picado"></svg>
+<main class="wrap">
+  <section class="view" id="v-check"></section>
+  <section class="view" id="v-plan"></section>
+  <section class="view" id="v-practice"></section>
+  <section class="view" id="v-phrases">
+    <h1>Phrasebook</h1>
+    <p class="muted">Every phrase in the course. Tap the speaker to hear it. Tap <b>Show</b> to put it on screen in big type for a server or driver.</p>
+    <input class="search" id="q" type="search" placeholder="Search in English or Spanish, e.g. check, taxi, hielo" autocomplete="off" aria-label="Search phrases">
+    <div id="book"></div>
+  </section>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Phrase shown large">
+  <div class="es" id="ovEs"></div><div class="pron" id="ovEn"></div>
+  <div class="row"><button class="play" id="ovPlay">Play</button><button class="btn alt" id="ovX">Close</button></div>
+</div>
+<script>
+{
+const ICON={
+talk:'<path d="M12 22h46a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H32l-14 12v-12h-6a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8z" fill="#fff" stroke="#1d1420" stroke-width="4"/><path d="M54 44h28a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8h-4v10l-12-10H54a8 8 0 0 1-8-8V52a8 8 0 0 1 8-8z" fill="#ffb000" stroke="#1d1420" stroke-width="4"/>',
+coin:'<ellipse cx="50" cy="74" rx="30" ry="10" fill="#c98a00" stroke="#1d1420" stroke-width="4"/><rect x="20" y="40" width="60" height="34" fill="#ffb000" stroke="none"/><path d="M20 40v34M80 40v34" stroke="#1d1420" stroke-width="4"/><ellipse cx="50" cy="40" rx="30" ry="10" fill="#ffd25a" stroke="#1d1420" stroke-width="4"/><path d="M20 52q30 12 60 0M20 63q30 12 60 0" fill="none" stroke="#1d1420" stroke-width="3"/>',
+glass:'<path d="M28 30h40l-4 58H32z" fill="#ffb000" stroke="#1d1420" stroke-width="4" stroke-linejoin="round"/><path d="M68 42h8a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-9" fill="none" stroke="#1d1420" stroke-width="4"/><path d="M24 30a10 10 0 0 1 12-14a12 12 0 0 1 22-2a10 10 0 0 1 14 16z" fill="#fff" stroke="#1d1420" stroke-width="4"/><circle cx="42" cy="56" r="3" fill="#fff"/><circle cx="52" cy="70" r="2.5" fill="#fff"/>',
+taco:'<path d="M10 70a40 40 0 0 1 80 0z" fill="#ffd25a" stroke="#1d1420" stroke-width="4"/><path d="M22 52q8-12 16-4q6-12 14-2q8-10 14 2q8-6 12 6" fill="none" stroke="#2a9d4b" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="46" r="5" fill="#e4007c"/><circle cx="60" cy="46" r="5" fill="#e4007c"/><path d="M10 70h80" stroke="#1d1420" stroke-width="4"/>',
+bill:'<path d="M26 10h48v80l-8-6-8 6-8-6-8 6-8-6-8 6z" fill="#fff" stroke="#1d1420" stroke-width="4" stroke-linejoin="round"/><path d="M36 28h28M36 40h28M36 52h16" stroke="#1d1420" stroke-width="4"/><path d="M36 66h28" stroke="#e4007c" stroke-width="6"/>',
+taxi:'<path d="M10 66v-12l10-4 10-16h40l10 16 10 4v12z" fill="#ffd25a" stroke="#1d1420" stroke-width="4" stroke-linejoin="round"/><path d="M34 38h14v12H28zM52 38h14l6 12H52z" fill="#bfe3ff" stroke="#1d1420" stroke-width="3"/><rect x="40" y="24" width="20" height="10" fill="#fff" stroke="#1d1420" stroke-width="3"/><circle cx="28" cy="68" r="9" fill="#1d1420"/><circle cx="72" cy="68" r="9" fill="#1d1420"/>',
+bus:'<rect x="14" y="16" width="72" height="60" rx="8" fill="#fff" stroke="#1d1420" stroke-width="4"/><rect x="22" y="26" width="56" height="22" fill="#bfe3ff" stroke="#1d1420" stroke-width="3"/><path d="M14 58h72" stroke="#e4007c" stroke-width="6"/><circle cx="30" cy="80" r="8" fill="#1d1420"/><circle cx="70" cy="80" r="8" fill="#1d1420"/><circle cx="24" cy="66" r="3" fill="#ffb000"/><circle cx="76" cy="66" r="3" fill="#ffb000"/>',
+ear:'<path d="M18 40h14l18-16v52L32 60H18z" fill="#fff" stroke="#1d1420" stroke-width="4" stroke-linejoin="round"/><path d="M60 38q8 12 0 24M70 30q14 20 0 40M80 22q20 28 0 56" fill="none" stroke="#1d1420" stroke-width="4" stroke-linecap="round"/>',
+cross:'<path d="M38 14h24v24h24v24H62v24H38V62H14V38h24z" fill="#2a9d4b" stroke="#1d1420" stroke-width="4" stroke-linejoin="round"/><path d="M44 30h12v14h14" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>'};
+const U=[
+{id:'u1',t:'Lo básico',en:'Courtesy and survival',ic:'talk',c:'#ff8ec6',m:'Greet three people today with the right buenos días, buenas tardes or buenas noches.',it:[
+['s','Hola, buenos días','Hi, good morning','OH-lah, BWEH-nohs DEE-ahs','Buenas tardes after noon; buenas noches after dark. Greeting before asking anything is expected.'],
+['s','Por favor','Please','por fah-VOR'],
+['s','Gracias','Thank you','GRAH-see-ahs'],
+['s','Perdón','Sorry / excuse me','per-DOHN'],
+['s','Con permiso','Excuse me (passing by)','kohn per-MEE-soh'],
+['s','No entiendo','I don\'t understand','noh en-tee-EN-doh'],
+['s','Más despacio, por favor','Slower, please','mahs des-PAH-see-oh'],
+['s','¿Habla inglés?','Do you speak English?','AH-blah een-GLAYS'],
+['s','¿Dónde está el baño?','Where\'s the bathroom?','DOHN-deh es-TAH el BAH-nyoh'],
+['h','¿Mande?','Sorry? Pardon? (polite Mexican "what?")','MAHN-deh','You will hear this constantly. You can use it too when you miss something.']]},
+{id:'u2',t:'Números y dinero',en:'Numbers and money',ic:'coin',c:'#ffd25a',m:'Ask "¿Cuánto cuesta?" in a shop and catch the price without looking at the screen.',it:[
+['s','¿Cuánto cuesta?','How much does it cost?','KWAN-toh KWES-tah'],
+['s','¿Cuánto es?','How much is it (in total)?','KWAN-toh es'],
+['s','veinte','twenty','BAYN-teh'],
+['s','cincuenta','fifty','seen-KWEN-tah'],
+['s','cien','one hundred','see-EN','Ciento before other numbers: ciento cincuenta = 150.'],
+['s','doscientos','two hundred','dohs-see-EN-tohs'],
+['s','quinientos','five hundred','kee-nee-EN-tohs','Small stalls often can\'t break a 500-peso note. Keep 20s and 50s.'],
+['s','¿Aceptan tarjeta?','Do you take cards?','ah-SEP-tahn tar-HEH-tah'],
+['s','En efectivo','In cash','en eh-fek-TEE-voh'],
+['s','¿Dónde hay un cajero?','Where is there an ATM?','DOHN-deh eye oon kah-HEH-roh','Use bank ATMs and choose to be charged in pesos, not your home currency.']]},
+{id:'u3',t:'En la mesa',en:'Getting seated and drinks',ic:'glass',c:'#9fd3ff',m:'Get seated and order your drinks entirely in Spanish.',it:[
+['s','Una mesa para dos, por favor','A table for two, please','OO-nah MEH-sah PAH-rah dohs'],
+['h','¿Mesa para cuántos?','Table for how many?','MEH-sah PAH-rah KWAN-tohs'],
+['s','¿Me trae el menú?','Could you bring me the menu?','meh TRAH-eh el meh-NOO'],
+['h','¿Para tomar?','Something to drink?','PAH-rah toh-MAR'],
+['s','Una cerveza, por favor','A beer, please','OO-nah sehr-VEH-sah'],
+['s','Agua natural','Still water','AH-gwah nah-too-RAHL','Agua mineral is sparkling. Restaurants serve purified water.'],
+['s','Sin hielo','No ice','seen YEH-loh','Restaurant ice is normally made from purified water; ask if you are unsure.'],
+['s','Una limonada','A limeade','OO-nah lee-moh-NAH-dah','Limón in Mexico means lime.'],
+['s','Otra, por favor','Another one, please','OH-trah por fah-VOR'],
+['s','¿Qué me recomienda?','What do you recommend?','keh meh reh-koh-mee-EN-dah']]},
+{id:'u4',t:'Pedir comida',en:'Ordering food',ic:'taco',c:'#b8e986',m:'Ask "¿Qué me recomienda?" and order what they suggest.',it:[
+['s','Me da los tacos de pescado, por favor','I\'ll have the fish tacos, please','meh dah lohs TAH-kohs deh pes-KAH-doh','"Me da…" (lit. "give me") is the normal, polite way to order here.'],
+['s','Para mí, los camarones','For me, the shrimp','PAH-rah mee, lohs kah-mah-ROH-nehs'],
+['s','¿Qué lleva?','What\'s in it?','keh YEH-vah'],
+['s','¿Pica?','Is it spicy?','PEE-kah'],
+['s','Sin chile, por favor','Without chili, please','seen CHEE-leh'],
+['s','Soy alérgico a los mariscos','I\'m allergic to shellfish','soy ah-LEHR-hee-koh ah lohs mah-REES-kohs','Women say alérgica. Use Show in the phrasebook to make it unmissable.'],
+['s','Pescado zarandeado','Butterflied grilled fish (Nayarit specialty)','pes-KAH-doh sah-rahn-deh-AH-doh','Usually priced by the kilo; one kilo feeds two or three.'],
+['s','Aguachile','Raw shrimp cured in lime and chili','ah-gwah-CHEE-leh','Expect real heat.'],
+['s','Para llevar','To go','PAH-rah yeh-VAR'],
+['s','Está delicioso','It\'s delicious','es-TAH deh-lee-see-OH-soh']]},
+{id:'u5',t:'La cuenta',en:'Paying and tipping',ic:'bill',c:'#ffb3d1',m:'Ask for the check and pay without switching to English.',it:[
+['s','La cuenta, por favor','The check, please','lah KWEN-tah por fah-VOR','Servers won\'t bring it until you ask; rushing you would be rude.'],
+['h','¿Le cobro?','Shall I ring you up?','leh KOH-broh'],
+['h','¿Con tarjeta o en efectivo?','Card or cash?','kohn tar-HEH-tah oh en eh-fek-TEE-voh'],
+['s','Con tarjeta','By card','kohn tar-HEH-tah'],
+['s','¿Me trae la terminal?','Could you bring the card machine?','meh TRAH-eh lah ter-mee-NAHL','The terminal comes to your table; your card stays with you.'],
+['s','¿Está incluida la propina?','Is the tip included?','es-TAH een-kloo-EE-dah lah proh-PEE-nah','Usually not. 10–15% is standard; leave cash if you can.'],
+['s','¿Podemos pagar por separado?','Can we pay separately?','poh-DEH-mohs pah-GAR por seh-pah-RAH-doh'],
+['s','Quédese con el cambio','Keep the change','KEH-deh-seh kohn el KAHM-bee-oh'],
+['h','Provecho','Enjoy your meal','proh-VEH-choh','People say it passing your table. Reply "Gracias".']]},
+{id:'u6',t:'El taxi',en:'Taxis',ic:'taxi',c:'#ffd25a',m:'Agree a taxi fare before you get in.',it:[
+['s','¿Cuánto cuesta a Puerto Vallarta?','How much to Puerto Vallarta?','KWAN-toh KWES-tah ah PWER-toh vah-YAR-tah','Taxis here are not metered. Agree the price before you get in.'],
+['h','¿A dónde va?','Where are you going?','ah DOHN-deh vah'],
+['s','Al centro, por favor','Downtown, please','ahl SEN-troh'],
+['s','Lléveme a esta dirección','Take me to this address','YEH-veh-meh ah ES-tah dee-rek-see-OHN','Show the address on your phone as you say it.'],
+['s','A la derecha','To the right','ah lah deh-REH-chah'],
+['s','A la izquierda','To the left','ah lah ees-kee-EHR-dah'],
+['s','Todo derecho','Straight ahead','TOH-doh deh-REH-choh','Derecha = right, derecho = straight. Easy to mix up.'],
+['s','Aquí está bien','Here is fine','ah-KEE es-TAH bee-EN'],
+['s','¿Me puede esperar?','Can you wait for me?','meh PWEH-deh es-peh-RAR'],
+['s','Es muy caro','That\'s too expensive','es mwee KAH-roh']]},
+{id:'u7',t:'Camión y calles',en:'Buses and directions',ic:'bus',c:'#9fd3ff',m:'Ask a driver whether the bus goes where you\'re headed.',it:[
+['s','¿Este camión va a Vallarta?','Does this bus go to Vallarta?','ES-teh kah-mee-OHN vah ah vah-YAR-tah','A city bus is a "camión". Destinations are painted on the windshield.'],
+['s','¿Dónde está la parada?','Where\'s the bus stop?','DOHN-deh es-TAH lah pah-RAH-dah'],
+['s','¿Cuánto es el pasaje?','How much is the fare?','KWAN-toh es el pah-SAH-heh','Pay the driver in cash, ideally coins or small notes.'],
+['s','¡Bajan!','Getting off! (call it out for your stop)','BAH-hahn','Or press the buzzer, or say the next phrase.'],
+['s','En la esquina, por favor','At the corner, please','en lah es-KEE-nah'],
+['s','¿Está cerca?','Is it close?','es-TAH SEHR-kah'],
+['s','¿Está lejos?','Is it far?','es-TAH LEH-hohs'],
+['h','A dos cuadras','Two blocks away','ah dohs KWAH-drahs'],
+['h','Al fondo a la derecha','At the back, on the right','ahl FOHN-doh ah lah deh-REH-chah','The classic answer to "¿Dónde está el baño?".'],
+['s','¿Dónde está la playa?','Where\'s the beach?','DOHN-deh es-TAH lah PLAH-yah']]},
+{id:'u8',t:'Lo que vas a oír',en:'What people will say to you',ic:'ear',c:'#ffb3d1',m:'Catch one phrase from this unit out in the wild.',it:[
+['h','¿Algo más?','Anything else?','AHL-goh mahs'],
+['h','¿Qué le sirvo?','What can I get you?','keh leh SEER-voh'],
+['h','Ahorita se lo traigo','I\'ll bring it to you shortly','ah-oh-REE-tah seh loh TRY-goh','"Ahorita" stretches from "right now" to "later".'],
+['h','No tengo cambio','I don\'t have change','noh TEN-goh KAHM-bee-oh'],
+['h','Se me acabó','We\'ve run out of it','seh meh ah-kah-BOH'],
+['h','Pásele','Come on in','PAH-seh-leh','Vendors and restaurants call this to invite you in.'],
+['h','Súbase','Get in (taxi or bus)','SOO-bah-seh'],
+['h','¿De dónde es?','Where are you from?','deh DOHN-deh es'],
+['h','Con mucho gusto','My pleasure','kohn MOO-choh GOOS-toh']]},
+{id:'u9',t:'Tiendas y ayuda',en:'Shops and getting help',ic:'cross',c:'#b8e986',m:'Buy one thing at a pharmacy or convenience store in Spanish.',it:[
+['s','¿Tiene protector solar?','Do you have sunscreen?','tee-EH-neh proh-tek-TOR soh-LAR'],
+['s','Solo estoy viendo','Just looking','SOH-loh es-TOY bee-EN-doh'],
+['s','¿Me da una bolsa?','Could I have a bag?','meh dah OO-nah BOHL-sah'],
+['s','¿Dónde hay una farmacia?','Where is there a pharmacy?','DOHN-deh eye OO-nah far-MAH-see-ah'],
+['s','Me duele el estómago','My stomach hurts','meh DWEH-leh el es-TOH-mah-goh'],
+['s','Necesito un médico','I need a doctor','neh-seh-SEE-toh oon MEH-dee-koh'],
+['s','¿Me puede ayudar?','Can you help me?','meh PWEH-deh ah-yoo-DAR'],
+['s','Me perdí','I\'m lost','meh per-DEE'],
+['s','¡Ayuda!','Help!','ah-YOO-dah','Emergency number in Mexico: 911.']]}];
+const ITEMS={};U.forEach(u=>u.it.forEach((x,i)=>{ITEMS[u.id+'-'+i]={id:u.id+'-'+i,u:u.id,k:x[0],es:x[1],en:x[2],pr:x[3],nt:x[4]||''}}));
+const TOTAL=Object.keys(ITEMS).length;
+const Q=[
+{k:'self',q:'How much Spanish have you studied?',o:['None, or almost none','A little: some words and phrases','Enough for a simple conversation'],pts:[0,1,2]},
+{k:'mc',u:'u1',q:'What does "Perdón, no entiendo" mean?',o:['Sorry, I\'m not hungry','Sorry, I don\'t understand','Excuse me, I\'m lost','I don\'t know'],a:1},
+{k:'listen',u:'u2',say:'doscientos cincuenta pesos',q:'Listen. How much is it?',o:['25 pesos','215 pesos','250 pesos','2,050 pesos'],a:2},
+{k:'listen',u:'u3',say:'Sin hielo, por favor',q:'Listen. What is being asked for?',o:['No ice, please','Without salt, please','A small one, please','With lime, please'],a:0},
+{k:'mc',u:'u4',q:'How do you ask a server "What\'s in it?"',o:['¿Qué quiere?','¿Cuánto lleva?','¿Qué lleva?','¿Qué hay?'],a:2},
+{k:'listen',u:'u5',say:'¿Le cobro?',q:'Listen. The server is asking…',o:['Shall I ring you up?','Would you like more?','Are you finished eating?','Shall I clean the table?'],a:0},
+{k:'mc',u:'u6',q:'Before getting into a taxi in Bucerías, you should…',o:['Wait for the driver to start the meter','Agree the fare with the driver','Pay the full fare up front','Book it through your hotel only'],a:1},
+{k:'listen',u:'u7',say:'Todo derecho y luego a la izquierda',q:'Listen. Which way do you go?',o:['Right, then left','Straight ahead, then left','Straight ahead, then right','Back, then left'],a:1},
+{k:'listen',u:'u8',say:'Ahorita se lo traigo',q:'Listen. The server means…',o:['It\'s sold out','I\'ll bring the check now','I\'ll bring it to you shortly','That one is free'],a:2},
+{k:'days',q:'How many days until you need this, including today?',o:['2 days','3 days','4 days or more'],v:[2,3,4]}];
+const IV=[0,0,10*6e4,60*6e4,6*36e5,20*36e5];
+const KEY='bsp-v1';
+let S={a:null,it:{},mis:{},ses:0};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const box=id=>(S.it[id]||{}).b||0;
+const uItems=u=>u.it.map((x,i)=>u.id+'-'+i);
+const uProg=u=>{const ids=uItems(u);return ids.filter(i=>box(i)>=2).length/ids.length};
+const dueIds=()=>{const now=Date.now();return Object.keys(S.it).filter(i=>ITEMS[i]&&S.it[i].b>=1&&S.it[i].d<=now)};
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 8q3 4 0 8M18 5q5 7 0 14" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+/* speech */
+let voice=null,voicesTried=false;
+const pickVoice=()=>{if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();if(vs.length)voicesTried=true;voice=vs.find(v=>/es[-_]MX/i.test(v.lang))||vs.find(v=>/es[-_](US|419)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const canSpeak=()=>('speechSynthesis' in window)&&(voice||!voicesTried);
+const speak=(t,slow)=>{try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'es-MX';if(voice)u.voice=voice;u.rate=slow?.6:.9;speechSynthesis.speak(u)}catch(e){}};
+/* picado */
+{const cols=['#e4007c','#ffb000','#0b4f8a','#2a9d4b','#ff6a13'];let h='<path d="M0 3H1200" stroke="#1d1420" stroke-width="1.5"/>';for(let i=0;i<40;i++){const x=i*30;h+=`<path d="M${x+2} 3h26v18l-4 5-4-4-5 5-5-5-4 4-4-5z" fill="${cols[i%5]}"/><circle cx="${x+15}" cy="12" r="3" fill="var(--bg)"/>`}$('picado').innerHTML=h}
+/* schedule */
+const schedule=()=>{const d=(S.a&&S.a.days)||3,n=U.length,out=[];let k=0;for(let i=0;i<d;i++){const c=Math.floor(n/d)+(i<n%d?1:0);out.push(U.slice(k,k+c));k+=c}return out};
+const nextUnit=()=>U.find(u=>uProg(u)<1);
+/* ---------- check ---------- */
+let qi=0,ans={},locked=false;
+const renderCheck=()=>{
+  const v=$('v-check');
+  if(qi>=Q.length){return renderResult()}
+  const q=Q[qi];
+  const audio=q.k==='listen'?`<div class="row" style="margin-top:14px"><button class="play" id="qPlay">${PLAY} Play</button><button class="btn alt" id="qSlow">Slower</button></div>${canSpeak()?'':`<p class="note">No Spanish voice on this device. Read it instead: <b>${esc(q.say)}</b></p>`}`:'';
+  v.innerHTML=`<div class="qa"><h1>Quick check</h1><p class="muted">Ten questions, about two minutes. It decides where you start and how your days are split.</p>
+  <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.length}" aria-valuenow="${qi}"><i style="width:${qi/Q.length*100}%"></i></div>
+  <div class="lot"><div class="lot-in"><div class="lot-no">${qi+1} of ${Q.length}</div><h2 style="margin-top:6px">${esc(q.q)}</h2>${audio}
+  <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div></div></div>
+  ${qi>0?'<p><button class="btn alt" id="qBack" style="margin-top:16px">Back</button></p>':''}</div>`;
+  locked=false;
+  if($('qPlay')){$('qPlay').onclick=()=>speak(q.say);$('qSlow').onclick=()=>speak(q.say,true)}
+  if($('qBack'))$('qBack').onclick=()=>{qi--;renderCheck()};
+  v.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(locked)return;locked=true;const i=+b.dataset.i;ans[qi]=i;
+    if(q.k==='mc'||q.k==='listen'){const ok=i===q.a;b.classList.add(ok?'right':'wrong');if(!ok)v.querySelector(`.opt[data-i="${q.a}"]`).classList.add('right');
+      $('fb').textContent=ok?'Correct.':'Not quite. The right answer is highlighted.'+(q.say?` You heard: "${q.say}".`:'');setTimeout(()=>{qi++;renderCheck()},ok?700:1800)}
+    else{qi++;renderCheck()}});
+};
+const renderResult=()=>{
+  let score=0,self=0,days=3;const passed={};
+  Q.forEach((q,i)=>{const a=ans[i];if(q.k==='self')self=q.pts[a]||0;else if(q.k==='days')days=q.v[a]||3;else if(a===q.a){score++;passed[q.u]=1}});
+  S.a={score,self,days,passed,at:Date.now()};save();
+  const lv=levelOf();
+  $('v-check').innerHTML=`<div class="qa"><div class="lot"><div class="lot-in"><div class="lot-no">Your result</div><h1 style="margin:8px 0 6px">${esc(lv.name)}</h1>
+  <p style="font-size:18px">${score} of 8 correct · ${days===4?'4+':days} days to go</p><p>${esc(lv.tip)}</p>
+  <ul>${U.filter(u=>Q.some(q=>q.u===u.id)).map(u=>`<li>${passed[u.id]?'Passed':'Needs work'}: ${esc(u.en)}</li>`).join('')}</ul>
+  <div class="row" style="margin-top:14px"><a class="btn pk" href="#plan" style="text-decoration:none;display:inline-flex;align-items:center">See my plan</a><button class="btn alt" id="retake">Retake the check</button></div></div></div></div>`;
+  $('retake').onclick=()=>{qi=0;ans={};renderCheck()};
+};
+const levelOf=()=>{const a=S.a||{score:0,self:0};const t=a.score+a.self;return t<=4?{name:'Starting fresh',tip:'Work through every unit in order. Say every card out loud before you reveal it; speaking, not tapping, is what makes phrases come out under pressure.'}:t<=7?{name:'Some basics',tip:'You recognise more than you can say. Units you passed are marked Skim: run them once fast, and spend your time on the rest.'}:{name:'Solid footing',tip:'Skim the early units and focus on units 5 to 8: paying, taxis, buses and understanding fast replies.'}};
+/* ---------- plan ---------- */
+const renderPlan=()=>{
+  const v=$('v-plan');
+  if(!S.a){v.innerHTML=`<div class="empty"><h1>No plan yet</h1><p>Take the two-minute check first so the plan fits your level and your days.</p><p><a class="btn pk" href="#check" style="text-decoration:none;display:inline-flex;align-items:center">Start the check</a></p></div>`;return}
+  const lv=levelOf(),days=schedule(),nx=nextUnit(),learned=Object.keys(ITEMS).filter(i=>box(i)>=2).length,solid=Object.keys(ITEMS).filter(i=>box(i)>=4).length,mis=U.filter(u=>S.mis[u.id]).length,due=dueIds().length;
+  v.innerHTML=`<div class="head"><div><span class="chip">${esc(lv.name)}</span><h1 style="margin-top:10px">${nx?`Next up: ${esc(nx.en.toLowerCase())}`:'Course complete. Keep reviewing.'}</h1>
+  <p class="muted">About 10 minutes a unit. Say each phrase aloud, reveal, then grade yourself honestly. Missed cards come back until they stick.</p>
+  <div class="row">${nx?`<button class="btn pk" data-go="${nx.id}">Start ${esc(nx.t)}</button>`:''}<button class="btn${due?'':' alt'}" id="rev" ${due?'':'disabled'}>Review ${due} due</button></div></div>
+  <div class="stats"><div class="stat"><b>${learned}/${TOTAL}</b><span>phrases learned</span></div><div class="stat"><b>${solid}</b><span>solid after reviews</span></div><div class="stat"><b>${mis}/${U.length}</b><span>real-world missions</span></div></div></div>
+  <div class="days" style="--d:${days.length}">${days.map((us,di)=>`<div class="day"><h3>Day ${di+1}<span>${us.length*10} min${di===days.length-1&&S.a.days===4?' · then review daily':''}</span></h3><div class="cards">${us.map(u=>card(u,nx)).join('')}</div></div>`).join('')}</div>
+  <section class="why"><div><h2>Why this method, not Duolingo</h2><p>Duolingo is built for long-term habit: points, streaks and tap-to-translate drills. Independent reviews find its speaking gains are weak, and it starts with words, not the phrases you need at dinner tonight.</p><p>This course borrows what travel reviewers rate highest: Pimsleur\'s say-it-before-you-see-it recall, Babbel\'s real scenarios, and spaced review on a timescale of hours, not weeks.</p>
+  <p class="small muted">Sources: <a href="https://blog.duolingo.com/how-well-does-duolingo-teach-speaking-skills">Duolingo speaking study</a>, <a href="https://consensus.app/questions/duolingo-effectiveness-for-language-learning/">research summary</a>, <a href="https://www.techradar.com/best/best-language-learning-apps">TechRadar</a>, <a href="https://www.bgr.com/2149603/best-language-learning-apps/">BGR 2026</a>.</p></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Approach</th><th>Strong at</th><th>Weak for a 3-day trip</th><th>Used here</th></tr></thead><tbody>
+  <tr><td data-l="Approach"><b>Duolingo</b></td><td data-l="Strong at">Free, habit-forming, reading and vocabulary</td><td data-l="Weak for a 3-day trip">Little real speaking; slow to reach restaurant phrases</td><td data-l="Used here">Short sessions, visible progress</td></tr>
+  <tr><td data-l="Approach"><b>Pimsleur</b></td><td data-l="Strong at">Speaking reflexes from audio, ear training</td><td data-l="Weak for a 3-day trip">Fixed 30-minute lessons; little reading; about $20 a month</td><td data-l="Used here">Prompt in English, say it aloud, then hear it</td></tr>
+  <tr><td data-l="Approach"><b>Babbel</b></td><td data-l="Strong at">Practical dialogues by situation</td><td data-l="Weak for a 3-day trip">General course, not this place; paid</td><td data-l="Used here">Units by situation, plus what staff will say back</td></tr>
+  <tr class="us"><td data-l="Approach"><b>This course</b></td><td data-l="Strong at">Only phrases for Bucerías meals and transport</td><td data-l="Weak for a 3-day trip">Device voice varies; no mic scoring, so you grade yourself</td><td data-l="Used here">Missions to use each unit for real the same day</td></tr></tbody></table></div></section>`;
+  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>startUnit(b.dataset.go));
+  if($('rev'))$('rev').onclick=startReview;
+  v.querySelectorAll('.mis input').forEach(c=>c.onchange=()=>{S.mis[c.dataset.u]=c.checked;save();renderPlan()});
+};
+const card=(u,nx)=>{const p=uProg(u),n=U.indexOf(u)+1,sk=S.a.passed&&S.a.passed[u.id]&&p<1;const lab=p>=1?'Practise again':p>0?'Continue':sk?'Skim':'Start';
+  return `<article class="card${nx===u?' next':''}"><div class="pic" style="background:${u.c}"><span class="n">${n}</span><svg viewBox="0 0 100 100" aria-hidden="true">${ICON[u.ic]}</svg></div>
+  <div class="cbody"><h4>${esc(u.t)}</h4><div class="small muted">${esc(u.en)} · ${u.it.length} phrases</div>
+  <div class="prog" role="progressbar" aria-label="${esc(u.en)} progress" aria-valuenow="${Math.round(p*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p*100}%"></i></div>
+  <div class="cact"><span class="tag">${p>=1?'Learned':sk?'Passed in check':Math.round(p*100)+'%'}</span><button class="btn${p>=1?' alt':''}" data-go="${u.id}">${lab}</button></div>
+  <label class="mis"><input type="checkbox" data-u="${u.id}" ${S.mis[u.id]?'checked':''}><span>Mission: ${esc(u.m)}</span></label></div></article>`};
+/* ---------- practice ---------- */
+let ses=null;
+const startUnit=id=>{const u=U.find(x=>x.id===id);const rev=dueIds().filter(i=>ITEMS[i].u!==id).slice(0,4);let own=uItems(u).filter(i=>box(i)<2);if(!own.length)own=uItems(u);
+  ses={title:u.t,unit:id,q:[...own,...rev],n:0,tot:own.length+rev.length,show:false,res:[0,0,0]};go('practice')};
+const startReview=()=>{const d=dueIds();if(!d.length)return;ses={title:'Review',unit:null,q:d.slice(0,15),n:0,tot:Math.min(d.length,15),show:false,res:[0,0,0]};go('practice')};
+const grade=g=>{const id=ses.q.shift(),it=S.it[id]||{b:0,d:0},isNew=it.b===0,sk=S.a&&S.a.passed&&S.a.passed[ITEMS[id].u];
+  if(g===2){it.b=isNew?(sk?3:2):Math.min(5,it.b+1)}else if(g===1){it.b=Math.max(1,Math.min(it.b,2))}else{it.b=1}
+  it.d=Date.now()+IV[it.b];S.it[id]=it;ses.res[g]++;
+  if(g===0)ses.q.splice(Math.min(3,ses.q.length),0,id);else if(g===1&&it.b<2)ses.q.push(id);
+  ses.n++;ses.show=false;if(!ses.q.length){S.ses++}save();renderPractice(true);updDue()};
+const renderPractice=(auto)=>{
+  const v=$('v-practice');
+  if(!ses){const nx=nextUnit(),due=dueIds().length;v.innerHTML=`<div class="drill"><h1>Practice</h1><p class="muted">Pick up where you left off, or clear your reviews.</p><div class="row" style="margin-top:14px">${nx?`<button class="btn pk" id="pn">Start ${esc(nx.t)}</button>`:''}<button class="btn alt" id="pr" ${due?'':'disabled'}>Review ${due} due</button><a href="#plan">Back to plan</a></div></div>`;
+    if($('pn'))$('pn').onclick=()=>startUnit(nx.id);$('pr').onclick=startReview;return}
+  if(!ses.q.length){const u=ses.unit&&U.find(x=>x.id===ses.unit);v.innerHTML=`<div class="drill"><div class="lot"><div class="lot-in face"><div class="mode">${esc(ses.title)} finished</div><h1>¡Muy bien!</h1>
+    <p>${ses.res[2]} got it · ${ses.res[1]} shaky · ${ses.res[0]} missed</p>${u?`<p class="note"><b>Mission for today:</b> ${esc(u.m)}</p>`:''}<p class="small muted">These phrases come back for review in 10 minutes, then in an hour, then in 6 hours. Short, spaced reviews are what make them stick.</p>
+    <div class="ctrl"><a class="btn pk" href="#plan" style="text-decoration:none;display:inline-flex;align-items:center">Back to plan</a>${u?`<button class="btn alt" id="again">Run it again</button>`:''}</div></div></div></div>`;
+    if($('again'))$('again').onclick=()=>{ses=null;startUnit(u.id)};return}
+  const it=ITEMS[ses.q[0]],hear=it.k==='h',sp=canSpeak();
+  const front=hear?`<div class="mode">Listen: what does it mean?</div>${sp?`<div><button class="play" id="pp" style="font-size:18px">${PLAY} Play again</button></div>`:`<div class="es">${esc(it.es)}</div>`}`:`<div class="mode">Say it out loud in Spanish</div><div class="prompt">${esc(it.en)}</div><p class="muted small">Speak first, then reveal. Your mouth needs the practice more than your eyes.</p>`;
+  const back=`<div class="mode">${hear?'It means':'In Spanish'}</div><div class="es">${esc(it.es)}</div><div class="pron">${esc(it.pr)}</div>${hear?`<div class="prompt" style="font-size:22px">${esc(it.en)}</div>`:''}${it.nt?`<div class="note">${esc(it.nt)}</div>`:''}`;
+  v.innerHTML=`<div class="drill"><div class="dtop"><span>${esc(ses.title)}</span><span>${ses.q.length} left</span></div>
+  <div class="meter"><i style="width:${Math.min(100,ses.n/(ses.n+ses.q.length)*100)}%"></i></div>
+  <div class="lot"><div class="lot-in face${auto?' flip':''}" aria-live="polite">${ses.show?back:front}</div></div>
+  ${ses.show?`<div class="ctrl"><button class="play" id="pp">${PLAY} Hear it</button><button class="btn alt" id="ps">Slower</button></div><div class="grade" role="group" aria-label="How did you do?"><button class="g0" data-g="0">Missed<small>show again soon</small></button><button class="g1" data-g="1">Shaky<small>almost</small></button><button class="g2" data-g="2">Got it<small>said it right</small></button></div>`
+  :`<div class="ctrl"><button class="btn pk" id="rv" style="min-width:200px">Reveal</button></div>`}
+  ${sp?'':'<p class="small muted" style="text-align:center">No Spanish voice found on this device, so audio is off. Use the pronunciation guide; capitals mark the stressed syllable.</p>'}
+  <p style="text-align:center"><button class="btn alt" id="pq" style="margin-top:12px">End session</button></p></div>`;
+  if($('pp'))$('pp').onclick=()=>speak(it.es);if($('ps'))$('ps').onclick=()=>speak(it.es,true);
+  if($('rv'))$('rv').onclick=()=>{ses.show=true;renderPractice(true);if(!hear)speak(it.es)};
+  v.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));
+  $('pq').onclick=()=>{ses=null;go('plan')};
+  if(auto&&hear&&!ses.show&&sp)speak(it.es);
+};
+document.addEventListener('keydown',e=>{if($('ov').classList.contains('on')){if(e.key==='Escape')closeOv();return}
+  if(cur!=='practice'||!ses||!ses.q.length||e.target.tagName==='INPUT')return;
+  if(!ses.show&&(e.key===' '||e.key==='Enter')){e.preventDefault();$('rv')&&$('rv').click()}
+  else if(ses.show&&['1','2','3'].includes(e.key))grade(+e.key-1)});
+/* ---------- phrasebook ---------- */
+const renderBook=()=>{const t=$('q').value.trim().toLowerCase();const strip=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ¿¡]/g,'');const tt=strip(t);
+  const html=U.map(u=>{const rows=uItems(u).map(i=>ITEMS[i]).filter(x=>!tt||strip(x.es+' '+x.en).includes(tt));if(!rows.length)return'';
+    return `<div class="grp"><h3>${esc(u.t)} <span class="muted small" style="font-family:Work Sans,sans-serif">${esc(u.en)}</span></h3>${rows.map(x=>`<div class="ph"><button class="ib" data-p="${x.id}" aria-label="Play ${esc(x.es)}">${PLAY}</button><div><b>${esc(x.es)}</b>${x.k==='h'?'<span class="hear">you\'ll hear</span>':''}<div>${esc(x.en)}</div><div class="muted">${esc(x.pr)}</div></div><button class="show" data-s="${x.id}">Show</button></div>`).join('')}</div>`}).join('');
+  $('book').innerHTML=html||`<p class="empty">Nothing matches "${esc(t)}". Try a single word like cuenta, taxi or water.</p>`;
+  $('book').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>speak(ITEMS[b.dataset.p].es));
+  $('book').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>openOv(ITEMS[b.dataset.s],b))};
+$('q').oninput=renderBook;
+let ovItem=null,ovFrom=null;
+const openOv=(x,from)=>{ovItem=x;ovFrom=from;$('ovEs').textContent=x.es;$('ovEn').textContent=x.en;$('ov').classList.add('on');$('ovX').focus()};
+const closeOv=()=>{$('ov').classList.remove('on');if(ovFrom)ovFrom.focus()};
+$('ovX').onclick=closeOv;$('ovPlay').onclick=()=>ovItem&&speak(ovItem.es);
+/* ---------- routing ---------- */
+let cur='';
+const updDue=()=>{const n=dueIds().length;$('dueN').hidden=!n;$('dueN').textContent=n};
+const go=v=>{if(location.hash.slice(1)!==v)location.hash=v;else route()};
+const route=()=>{let v=location.hash.slice(1);if(!['check','plan','practice','phrases'].includes(v))v=S.a?'plan':'check';cur=v;
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='check'){if(S.a&&qi===0&&!Object.keys(ans).length){qi=Q.length;renderResultSaved()}else renderCheck()}
+  if(v==='plan')renderPlan();if(v==='practice')renderPractice(false);if(v==='phrases')renderBook();updDue();window.scrollTo(0,0)};
+const renderResultSaved=()=>{const a=S.a,lv=levelOf();$('v-check').innerHTML=`<div class="qa"><div class="lot"><div class="lot-in"><div class="lot-no">Your last check</div><h1 style="margin:8px 0 6px">${esc(lv.name)}</h1><p style="font-size:18px">${a.score} of 8 correct · ${a.days===4?'4+':a.days} days</p><p>${esc(lv.tip)}</p><div class="row" style="margin-top:14px"><a class="btn pk" href="#plan" style="text-decoration:none;display:inline-flex;align-items:center">See my plan</a><button class="btn alt" id="retake">Retake the check</button></div><p class="small muted">Retaking changes your level and day split. Your learned phrases are kept.</p></div></div></div>`;
+  $('retake').onclick=()=>{qi=0;ans={};renderCheck()}};
+window.addEventListener('hashchange',route);
+setInterval(updDue,60000);
+route();
+}
+</script>
+</body>
+</html>
