@@ -59,6 +59,7 @@ main{padding-block:20px 56px}
 .opts{display:grid;gap:10px;margin-top:18px}
 .opt{text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 16px;min-height:52px;font-size:17px}
 @media(hover:hover){.opt:hover{border-color:var(--sea)}}
+.opt.idk{background:transparent;border-style:dashed;color:var(--soft)}
 .opt.pick{border-color:var(--ink);background:var(--line)}
 .rv{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
 .rv li{border-left:4px solid var(--ok);padding:4px 10px;font-size:15px}
@@ -288,7 +289,9 @@ const IV=[0,0,10*6e4,60*6e4,6*36e5,20*36e5];
 const KEY='bsp-v1';
 let S={a:null,it:{},mis:{},ses:0};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let remote=null,writing=false,pending=false;
+const pushRemote=()=>{if(!remote)return;if(writing){pending=true;return}writing=true;remote.set(JSON.parse(JSON.stringify(S))).catch(()=>{}).finally(()=>{writing=false;if(pending){pending=false;pushRemote()}})};
+const save=()=>{S.t=Date.now();S.cur=ses;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushRemote()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const box=id=>(S.it[id]||{}).b||0;
@@ -314,10 +317,10 @@ const renderCheck=()=>{
   if(qi>=Q.length){return renderResult()}
   const q=Q[qi];
   const audio=q.k==='listen'?`<div class="row" style="margin-top:14px"><button class="play" id="qPlay">${PLAY} Play</button><button class="btn alt" id="qSlow">Slower</button></div>${canSpeak()?'':`<p class="note">No Spanish voice on this device. Read it instead: <b>${esc(q.say)}</b></p>`}`:'';
-  v.innerHTML=`<div class="qa"><h1>Quick check</h1><p class="muted">Ten questions, about two minutes. Answers are shown at the end. It decides where you start and how your days are split.</p>
+  v.innerHTML=`<div class="qa"><h1>Quick check</h1><p class="muted">Ten questions, about two minutes. Answers are shown at the end. Pick “I don’t know” rather than guessing, so the plan fits. It decides where you start and how your days are split.</p>
   <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.length}" aria-valuenow="${qi}"><i style="width:${qi/Q.length*100}%"></i></div>
   <div class="lot"><div class="lot-in"><div class="lot-no">${qi+1} of ${Q.length}</div><h2 style="margin-top:6px">${esc(q.q)}</h2>${audio}
-  <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div></div></div>
+  <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}${q.u?'<button class="opt idk" data-i="-1">I don\'t know</button>':''}</div><div class="fb" id="fb" aria-live="polite"></div></div></div>
   ${qi>0?'<p><button class="btn alt" id="qBack" style="margin-top:16px">Back</button></p>':''}</div>`;
   locked=false;
   if($('qPlay')){$('qPlay').onclick=()=>speak(q.say);$('qSlow').onclick=()=>speak(q.say,true)}
@@ -333,7 +336,7 @@ const renderResult=()=>{
   const lv=levelOf();
   $('v-check').innerHTML=`<div class="qa"><div class="lot"><div class="lot-in"><div class="lot-no">Your result</div><h1 style="margin:8px 0 6px">${esc(lv.name)}</h1>
   <p style="font-size:18px">${score} of 8 correct · ${days===4?'4+':days} days to go</p><p>${esc(lv.tip)}</p>
-  <h3 style="margin-top:16px">Answers</h3><ul class="rv">${Q.map((q,i)=>q.u?{q,i}:null).filter(Boolean).map(({q,i})=>{const ok=ans[i]===q.a;return `<li class="${ok?'':'x'}"><b>${ok?'Right':'Missed'}:</b> ${esc(q.say?'"'+q.say+'"':q.q)} = ${esc(q.o[q.a])}${ok?'':` <span class="muted">(you chose: ${esc(q.o[ans[i]]??'none')})</span>`}</li>`}).join('')}</ul>
+  <h3 style="margin-top:16px">Answers</h3><ul class="rv">${Q.map((q,i)=>q.u?{q,i}:null).filter(Boolean).map(({q,i})=>{const ok=ans[i]===q.a;return `<li class="${ok?'':'x'}"><b>${ok?'Right':'Missed'}:</b> ${esc(q.say?'"'+q.say+'"':q.q)} = ${esc(q.o[q.a])}${ok?'':` <span class="muted">(you chose: ${ans[i]===-1?'I don\'t know':esc(q.o[ans[i]]??'none')})</span>`}</li>`}).join('')}</ul>
   <div class="row" style="margin-top:14px"><a class="btn pk" href="#plan" style="text-decoration:none;display:inline-flex;align-items:center">See my plan</a><button class="btn alt" id="retake">Retake the check</button></div></div></div></div>`;
   $('retake').onclick=()=>{qi=0;ans={};renderCheck()};
 };
@@ -366,10 +369,10 @@ const card=(u,nx)=>{const p=uProg(u),n=U.indexOf(u)+1,sk=S.a.passed&&S.a.passed[
   <div class="cact"><span class="tag">${p>=1?'Learned':sk?'Passed in check':Math.round(p*100)+'%'}</span><button class="btn${p>=1?' alt':''}" data-go="${u.id}">${lab}</button></div>
   <label class="mis"><input type="checkbox" data-u="${u.id}" ${S.mis[u.id]?'checked':''}><span>Mission: ${esc(u.m)}</span></label></div></article>`};
 /* ---------- practice ---------- */
-let ses=null;
+let ses=S.cur||null;
 const startUnit=id=>{const u=U.find(x=>x.id===id);const rev=dueIds().filter(i=>ITEMS[i].u!==id).slice(0,4);let own=uItems(u).filter(i=>box(i)<2);if(!own.length)own=uItems(u);
-  ses={title:u.t,unit:id,q:[...own,...rev],n:0,tot:own.length+rev.length,show:false,res:[0,0,0]};go('practice')};
-const startReview=()=>{const d=dueIds();if(!d.length)return;ses={title:'Review',unit:null,q:d.slice(0,15),n:0,tot:Math.min(d.length,15),show:false,res:[0,0,0]};go('practice')};
+  ses={title:u.t,unit:id,q:[...own,...rev],n:0,tot:own.length+rev.length,show:false,res:[0,0,0]};save();go('practice')};
+const startReview=()=>{const d=dueIds();if(!d.length)return;ses={title:'Review',unit:null,q:d.slice(0,15),n:0,tot:Math.min(d.length,15),show:false,res:[0,0,0]};save();go('practice')};
 const grade=g=>{const id=ses.q.shift(),it=S.it[id]||{b:0,d:0},isNew=it.b===0,sk=S.a&&S.a.passed&&S.a.passed[ITEMS[id].u];
   if(g===2){it.b=isNew?(sk?3:2):Math.min(5,it.b+1)}else if(g===1){it.b=Math.max(1,Math.min(it.b,2))}else{it.b=1}
   it.d=Date.now()+IV[it.b];S.it[id]=it;ses.res[g]++;
@@ -396,7 +399,7 @@ const renderPractice=(auto)=>{
   if($('pp'))$('pp').onclick=()=>speak(it.es);if($('ps'))$('ps').onclick=()=>speak(it.es,true);
   if($('rv'))$('rv').onclick=()=>{ses.show=true;renderPractice(true);if(!hear)speak(it.es)};
   v.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));
-  $('pq').onclick=()=>{ses=null;go('plan')};
+  $('pq').onclick=()=>{ses=null;save();go('plan')};
   if(auto&&hear&&!ses.show&&sp)speak(it.es);
 };
 document.addEventListener('keydown',e=>{if($('ov').classList.contains('on')){if(e.key==='Escape')closeOv();return}
@@ -429,6 +432,10 @@ const renderResultSaved=()=>{const a=S.a,lv=levelOf();$('v-check').innerHTML=`<d
 window.addEventListener('hashchange',route);
 setInterval(updDue,60000);
 route();
+(async()=>{try{if(!window.claude||!window.claude.use)return;const db=await window.claude.use('db'),us=await window.claude.use('user');if(!db||!us)return;const id=await us.id();if(!id)return;
+  const ref=db.collection('data/users/'+id).doc('progress');const snap=await ref.get();const d=snap.exists?snap.data():null;
+  if(d&&(d.t||0)>(S.t||0)){S=Object.assign({a:null,it:{},mis:{},ses:0},JSON.parse(JSON.stringify(d)));ses=S.cur||null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}
+  remote=ref;if(S.t&&(!d||(d.t||0)<S.t)&&!(snap.metadata&&snap.metadata.fromCache&&!d))pushRemote()}catch(e){}})();
 }
 </script>
 </body>
