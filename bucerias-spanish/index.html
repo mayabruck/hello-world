@@ -58,7 +58,11 @@ main{padding-block:20px 56px}
 .meter i{display:block;height:100%;background:var(--pink);transition:width .3s}
 .opts{display:grid;gap:10px;margin-top:18px}
 .opt{text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 16px;min-height:52px;font-size:17px}
-.opt:hover{border-color:var(--sea)}
+@media(hover:hover){.opt:hover{border-color:var(--sea)}}
+.opt.pick{border-color:var(--ink);background:var(--line)}
+.rv{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.rv li{border-left:4px solid var(--ok);padding:4px 10px;font-size:15px}
+.rv li.x{border-color:var(--bad)}
 .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
 .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
 .play{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--sun);color:#1d1420;font-weight:700;min-height:48px;padding:8px 20px}
@@ -310,7 +314,7 @@ const renderCheck=()=>{
   if(qi>=Q.length){return renderResult()}
   const q=Q[qi];
   const audio=q.k==='listen'?`<div class="row" style="margin-top:14px"><button class="play" id="qPlay">${PLAY} Play</button><button class="btn alt" id="qSlow">Slower</button></div>${canSpeak()?'':`<p class="note">No Spanish voice on this device. Read it instead: <b>${esc(q.say)}</b></p>`}`:'';
-  v.innerHTML=`<div class="qa"><h1>Quick check</h1><p class="muted">Ten questions, about two minutes. It decides where you start and how your days are split.</p>
+  v.innerHTML=`<div class="qa"><h1>Quick check</h1><p class="muted">Ten questions, about two minutes. Answers are shown at the end. It decides where you start and how your days are split.</p>
   <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.length}" aria-valuenow="${qi}"><i style="width:${qi/Q.length*100}%"></i></div>
   <div class="lot"><div class="lot-in"><div class="lot-no">${qi+1} of ${Q.length}</div><h2 style="margin-top:6px">${esc(q.q)}</h2>${audio}
   <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div></div></div>
@@ -320,9 +324,7 @@ const renderCheck=()=>{
   if($('qBack'))$('qBack').onclick=()=>{qi--;renderCheck()};
   v.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(locked)return;locked=true;const i=+b.dataset.i;ans[qi]=i;
-    if(q.k==='mc'||q.k==='listen'){const ok=i===q.a;b.classList.add(ok?'right':'wrong');if(!ok)v.querySelector(`.opt[data-i="${q.a}"]`).classList.add('right');
-      $('fb').textContent=ok?'Correct.':'Not quite. The right answer is highlighted.'+(q.say?` You heard: "${q.say}".`:'');setTimeout(()=>{qi++;renderCheck()},ok?700:1800)}
-    else{qi++;renderCheck()}});
+    b.classList.add('pick');setTimeout(()=>{qi++;renderCheck()},250)});
 };
 const renderResult=()=>{
   let score=0,self=0,days=3;const passed={};
@@ -331,7 +333,7 @@ const renderResult=()=>{
   const lv=levelOf();
   $('v-check').innerHTML=`<div class="qa"><div class="lot"><div class="lot-in"><div class="lot-no">Your result</div><h1 style="margin:8px 0 6px">${esc(lv.name)}</h1>
   <p style="font-size:18px">${score} of 8 correct · ${days===4?'4+':days} days to go</p><p>${esc(lv.tip)}</p>
-  <ul>${U.filter(u=>Q.some(q=>q.u===u.id)).map(u=>`<li>${passed[u.id]?'Passed':'Needs work'}: ${esc(u.en)}</li>`).join('')}</ul>
+  <h3 style="margin-top:16px">Answers</h3><ul class="rv">${Q.map((q,i)=>q.u?{q,i}:null).filter(Boolean).map(({q,i})=>{const ok=ans[i]===q.a;return `<li class="${ok?'':'x'}"><b>${ok?'Right':'Missed'}:</b> ${esc(q.say?'"'+q.say+'"':q.q)} = ${esc(q.o[q.a])}${ok?'':` <span class="muted">(you chose: ${esc(q.o[ans[i]]??'none')})</span>`}</li>`}).join('')}</ul>
   <div class="row" style="margin-top:14px"><a class="btn pk" href="#plan" style="text-decoration:none;display:inline-flex;align-items:center">See my plan</a><button class="btn alt" id="retake">Retake the check</button></div></div></div></div>`;
   $('retake').onclick=()=>{qi=0;ans={};renderCheck()};
 };
